@@ -1,11 +1,11 @@
 with customers as (
 
     select
-        customer_id,
+        id as customer_id,
         first_name,
         last_name
 
-    from raw.jaffle_shop.customers
+    from {{ source('jaffle_shop', 'customers') }}
 
 ),
 
@@ -30,7 +30,7 @@ customer_orders as (
         max(order_date) as most_recent_order_date,
         count(order_id) as number_of_orders
 
-    from orders
+    from {{ source('jaffle_shop', 'orders') }}
 
     group by 1
 
@@ -49,8 +49,9 @@ final as (
 
     from customers
 
-    left join customer_orders using (customer_id)
-
+    left join customer_orders 
+        on customer_orders.customer_id = customers.customer_id
+ 
 )
 
 select * from final
